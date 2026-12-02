@@ -1,4 +1,3 @@
-import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -49,15 +48,19 @@ class AppColors {
 // 2. API CONFIGURATION
 // ==========================================
 class ApiConfig {
+  static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static const String productionBaseUrl = 'https://matchebackend.vercel.app/api';
+
   static String get defaultBaseUrl {
-    if (kIsWeb) {
-      return 'http://localhost:3000/api';
+    if (_envBaseUrl.isNotEmpty) {
+      return _envBaseUrl;
     }
-    try {
-      if (Platform.isAndroid) {
-        return 'http://10.0.2.2:3000/api';
-      }
-    } catch (_) {}
+    if (kIsWeb) {
+      return kReleaseMode ? productionBaseUrl : 'http://localhost:3000/api';
+    }
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:3000/api';
+    }
     return 'http://localhost:3000/api';
   }
 
